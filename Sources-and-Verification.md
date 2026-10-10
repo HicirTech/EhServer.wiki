@@ -41,7 +41,7 @@ EHWiki（2026-10 读取）：[My Home](https://ehwiki.org/wiki/My_Home)、[API](
 
 - **代码引用**：每一处「文件:行号」都用脚本对照 `16e019db` 检查过文件存在、行号在范围内，并逐条人工比对引用行的内容和正文说法。引用链接固定在这个提交上。
 - **关键代码结论回到源码重读**，包括：`EhEngine` 的方法数和错误判定顺序、`nw=1` 注入、请求头、`gdata` 每批 25 个、「Key mismatch」分支走不到、DNS 解析链和内置 IP 表、域前置的 VPN 判断方向、不发 SNI 的 socket 工厂、三种登录的 cookie 落点、退出登录的范围、home.php 的两版正则和 "IP-based limits" 标签、三份 home.php 夹具的原文、列表的游标翻页和 `ufirst` 大小写、解析器的改版历史、下载同时只跑一本、线程数默认值、明文流量配置、标签名不编码。
-- **关键外部结论重新取原文核对**：DMCA 通知的点名名单；JHenTai #503 转引的 2024-08-26 公告；JHenTai #712（论坛 Cloudflare）；ccloli 限额 wiki（作者注明是自测）；EhPanda 的封禁页夹具；EHWiki 的 My Home、API、Hath Perks、Donation、Archives、Hentai@Home、Technical Issues、Galleries FAQ；服务条款；gallery-dl 的配置文档；NekoInverter 的 1 秒间隔提交；LANraragi #395。
+- **关键外部结论重新取原文核对**：DMCA 通知的点名名单；JHenTai #503 转引的 2024-08-26 公告；JHenTai #712（论坛 Cloudflare）；ccloli 限额 wiki（作者注明是自测）；EhPanda 的封禁页夹具；EHWiki 的 My Home、API、Hath Perks、Donation、Archives、Hentai@Home、Technical Issues、Galleries FAQ；服务条款；gallery-dl 的配置文档；NekoInverter 的 1 秒间隔提交；LANraragi #395。为[响应判定](Response-Classification)另外核对了：JHenTai 的图片错误匹配器、NekoInverter 的错误映射（`EhEngine.kt`）、LANraragi 的警告和封禁前缀、EhPanda 的夹具清单、客户端列表解析器对三种「空」的处理，以及 33 个客户端夹具里没有失败样本。
 - **核对中修正过的说法**：
   - #84 里写的「36 个 public static 方法」，实际是 33 个方法加 3 个静态字段；
   - 「23 个 parser」实际是 22 个解析器加 `ParserUtils`；
@@ -56,4 +56,4 @@ EHWiki（2026-10 读取）：[My Home](https://ehwiki.org/wiki/My_Home)、[API](
 - **论坛原帖读不到**：Cloudflare 挡住了，没有尝试绕过。
 - **读不到的仓库**：FooIbar/EhViewer、Ehviewer-Overhauled（HTTP 451），gallery-dl 的 E-Hentai 提取器源码（已从 GitHub 移除）。
 - **官方没有公开的**：按 IP 计的配额大小、降级和封禁的阈值与时长、重置费用公式、`igneous` 和里站的任何规则。
-- 各页末尾的「未知」列出了具体问题：[限额与风控](Limits-and-Anti-Crawling)、[解析器与数据模型](Parsers-and-Data-Model)，以及[对 EhServer 的含义](EhServer-Implications)里的 spike 列表。
+- 各页末尾的「未知」列出了具体问题：[限额与风控](Limits-and-Anti-Crawling)、[解析器与数据模型](Parsers-and-Data-Model)、[响应判定](Response-Classification)，以及[对 EhServer 的含义](EhServer-Implications)里仍然开放的问题。

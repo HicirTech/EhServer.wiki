@@ -6,6 +6,7 @@
 - [选址与网络](Site-Selection-and-Network)
 - [API](API)
 - [限额与风控](Limits-and-Anti-Crawling)
+- [响应判定](Response-Classification)
 
 **客户端怎么用它**
 - [请求清单](Request-Inventory)

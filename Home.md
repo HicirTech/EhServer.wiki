@@ -16,10 +16,11 @@ EhServer 是 [HicirTech/Ehviewer-Lab#84（dispatcher 模式）](https://github.c
 | [阅读方式](Reading-Pipeline) | ptoken → showkey → showpage → 图片的状态机、`nl` 重试、509、原图、`.ehviewer` 格式 |
 | [下载、归档与种子](Download-Archive-Torrent) | 逐页下载调度、Archiver（花 GP）、H@H 归档、种子 |
 | [限额与风控](Limits-and-Anti-Crawling) | 图片限额（按 IP / 按账号）、计费、GP 规则、封禁、各客户端的节奏控制 |
+| [响应判定](Response-Classification) | 每类请求凭什么算成功、凭什么算失败，已有的样本和缺口 |
 | [解析器与数据模型](Parsers-and-Data-Model) | 22 个解析器、显示设置对页面的影响、数据模型、编码、最脆弱的 10 处、改版时间线 |
 | [功能面](Feature-Surface) | 哪些功能访问 E-Hentai、哪些只在本地、E-Hentai 之外的数据源、相关设置项 |
 | [其他客户端与先行实现](Prior-Art) | 其他开源客户端的做法、它们反映的站点变迁、已有的服务端类项目、DMCA 现状 |
-| [对 EhServer 的含义](EhServer-Implications) | **唯一的分析页**：把上面的事实对应到 #84 的七个问题，以及建议的 spike |
+| [对 EhServer 的含义](EhServer-Implications) | **唯一的分析页**：已定的方向、整体考量、架构草图、危害与控制、#84 七个问题的现状、下一步 |
 | [来源与核验](Sources-and-Verification) | 证据来源、核验方法、已知缺口 |
 
 ## 关键事实
