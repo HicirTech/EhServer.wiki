@@ -43,7 +43,7 @@
 | 标题 | `td.gl3m.glname` | 同左 | `td.gl3c.glname` | `div.gl4e.glname`（父元素是 `<a>`） | `div.gl4t.glname` |
 | 封面 | `.glthumb` 的 img（`src` 或懒加载的 `data-src`） | 同左 | 同左 | `td.gl1e` img | `div.gl3t` img |
 | 上传者 | 有 | 有 | 有 | 有 | **没有** |
-| 简要标签 | 无 | 无 | 无 | **只有这种模式有** | 无 |
+| 简要标签 | 无 | 只有带颜色样式的 `div.gt`（夹具里 5 个，都是 `language:`） | 有：`div.gt`，`title` 是完整标签 | 有：`div.gt`、`div.gtl`、`div.gtw` | 同 Minimal+ |
 
 会影响解析的账号设置（来自 2023-12 保存的 uconfig 页面）：
 
@@ -177,6 +177,12 @@
 
 ## 7. 测试夹具
 
-`app/src/test/resources/com/hippo/ehviewer/client/parser/` 下有 33 个保存下来的真实页面，只有 13 个被测试引用。可见的抓取时间：列表 2019-04、收藏 2024-09、详情 2024-10、home.php 三份（2023-10、2024-08、2025-06）、种子列表 2026-04。只有种子列表是原始字节，其余看起来重新缩进过。
+`app/src/test/resources/com/hippo/ehviewer/client/parser/` 下有 33 个保存下来的真实页面，只有 13 个被测试引用。可见的抓取时间（页面里最新的时间）：列表 2019-04（两站各 5 种显示模式）、2021（3 份）、2023-01、2024-04（2 份）；收藏 2024-09；详情 2023-05、2023-06、2024-10；home.php 三份（2023-10、2024-08、2025-06）；种子列表 2026-04。2019 年的 10 份列表和种子列表是原始字节，其余看起来重新缩进过。
 
 部分夹具里含有账号相关的值：`apikey`、EHTracker 个人 key、论坛登出 key。【代码】
+
+## 8. 夹具里看到的标记细节
+
+- Extended 模式每一行里还嵌着一张标签表，这张表省略了 `</tr>`，直接写 `</td></table>`（HTML 允许省略）。`GalleryListParserTestEExtended.html` 里有 24 处。【夹具】
+- Compact 模式的标签是 `div.gt`：完整的 `命名空间:标签` 写在 `title` 里，页面上显示缩写（如 `f:`）或只显示标签名。没有命名空间的标签写成 `title=":名字"`：2019 年的 `GalleryListParserTestECompat.html` 和 2021 年的 `GalleryListUploader.html` 里有，2023 年的 `GalleryListParserNew3.html` 里没有。【夹具】
+- 详情页的上传者 `#gdn`：2023-06 的 `newPage.html` 里有两个链接，第二个指向论坛个人页，里面只有一个 `img.ygm` 图标；2024-10 的 `GalleryDetail.html` 里只有上传者链接。【夹具】

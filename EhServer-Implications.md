@@ -27,7 +27,7 @@
 2. **「不含特定应用的信息」决定了存储格式归本项目自己。** 服务端只维护一种自己定义、带版本号的通用库格式，并通过 API 提供；把内容放进某个应用的目录布局，是那个应用的 adapter 的事。这样「两个写入方争同一个目录」这类风险也从服务端移走了。存储根就是一个目录：网络存储由部署方挂载，服务端不内置任何存储协议客户端。
 3. **通用、多用户、「一人一号」三者合起来，决定了账号和出口的模型。** 一个部署可以有多个用户，每个用户绑定自己的 E-Hentai 账号。限额和封禁都按 IP 计（[限额与风控](Limits-and-Anti-Crawling)），所以速率预算必须同时按「出口」和「账号」两个维度记账。同一出口上挂多个账号，在站点看来接近多开，属于账号被封的风险（H1）。因此默认一个出口只允许一个账号；要放开，必须由部署方显式配置，并且状态接口要一直显示这个风险。
 4. **回读确认和速率预算互相牵制。** 每个写操作都要多一次读，预算要把回读算进去。回读失败（认不出或被限流）时返回「写入未确认」，并附上下一步动作，而不是盲目重试写入。写请求带幂等键：重试之前先读当前状态，避免重复写。
-5. **高可靠加上「Bun、不要重型框架」，意味着依赖要少、状态要持久。** Bun 自带的 HTTP 服务、`fetch`（支持代理）、SQLite（`bun:sqlite`）、`HTMLRewriter` 已经覆盖了大部分需要。任务队列、冷却期、限额状态、采样记录都存在 SQLite 里，重启后冷却期不会丢。第三方依赖列成清单、锁定版本。HTML 解析用内置的 `HTMLRewriter`（流式）还是引入 DOM 库，需要一份 ADR。
+5. **高可靠加上「Bun、不要重型框架」，意味着依赖要少、状态要持久。** Bun 自带的 HTTP 服务、`fetch`（支持代理）、SQLite（`bun:sqlite`）已经覆盖了大部分需要。任务队列、冷却期、限额状态、采样记录都存在 SQLite 里，重启后冷却期不会丢。第三方依赖列成清单、锁定版本。HTML 解析是例外：内置的 `HTMLRewriter` 在省略 `</td>`、`</p>`、`</li>` 时会把后一个元素的文字并进前一个，所以 ADR-0009 提议引入 htmlparser2 + css-select，等维护者决定（[#1](https://github.com/HicirTech/EhServer/issues/1)）。
 6. **「两条路径都可见」意味着成功也要留痕。** 不只是失败要查得到：每个 API 响应都带 request id 和耗时分解；成功的响应还要说明它是怎么被确认的，比如识别出了哪个成功特征、有没有回读、是否命中缓存。所有上游请求都经过同一个出口模块，统一记录、统一脱敏。这套记录既用于调试，也是「对性能心里有数」的依据。
 7. **性能主要受站点节奏约束，而不是服务器本身。** 官方建议 API 连续 4-5 次后等约 5 秒；读一页图要好几次往返（[阅读方式](Reading-Pipeline)）。所以性能工作的重点是少发上游请求，以及给客户端提供粗粒度的接口（一屏一次调用，适合高延迟的远程客户端），而不是服务器内部的微优化。少发上游请求的办法：ptoken 持久化、元数据用 `gdata` 批量取、缓存结果、同一资源的并发请求合并成一次。服务器自身的开销要可测（Server-Timing），具体目标写进 NFR。
 8. **实验规则决定了失败样本从哪来。** 失败样本只有这几个来源：mock 里按已知特征合成的样本、社区样本、实验出口上的一次性匿名探测、经批准的受控账号探测，以及上线后「认不出」时自动保存的样本。封禁、警告、509、降级、GP 不足永远不主动触发，只能被动采集。数据中心 IP 本身可能被降级，所以实验出口的结果只能说明流程通不通，不能说明限额。
@@ -100,7 +100,7 @@
 ## 7. 解析与站点改版
 
 - 解析器按[站点地图](Site-Map)、[解析器与数据模型](Parsers-and-Data-Model)记录的页面形状重写，夹具驱动：每个解析器先有成功、正常的空、失败三类夹具，再写代码。
-- 夹具来自三处：清洗过的客户端夹具（去掉 `apikey`、tracker key 等账号值）、合成样本、实验出口的探测样本。
+- 仓库里的夹具全部是合成页面：按真实页面的结构、用假数据由代码生成（仓库的 `fixtures/eh`）。客户端保存的真实页面和实验出口的探测样本含账号值或真实画廊内容，只在本地用来核对结构，不进仓库（[`nfr.md`](https://github.com/HicirTech/EhServer/blob/main/docs/nfr.md) SEC-4）。
 - 能用 API 的尽量用 API：JSON 比 HTML 稳。列表只从 HTML 取 gid / token，元数据用 `gdata` 取；`gdata` 要按项容错，不能一项出错整批失败。
 - 已知站点变化要从一开始就跟上：游标翻页、相对路径的缩略图、40 位页 token（`datatags`）、`s.exhentai.org` 的缩略图要带 cookie、2024-08 之后的 home.php、官方 API 主机 `api.e-hentai.org`（[其他客户端与先行实现](Prior-Art)、[API](API)）。
 
@@ -130,14 +130,14 @@
 
 | # | 内容 | 产出 | 状态 |
 |---|---|---|---|
-| N1 | ADR：通用定位、技术栈、正面识别、持久化、出口与节流、账号与令牌、库格式、API 风格、HTML 解析 | [`docs/adr/`](https://github.com/HicirTech/EhServer/tree/main/docs/adr) | 已写；HTML 解析（ADR-0009）未定 |
+| N1 | ADR：通用定位、技术栈、正面识别、持久化、出口与节流、账号与令牌、库格式、API 风格、HTML 解析 | [`docs/adr/`](https://github.com/HicirTech/EhServer/tree/main/docs/adr) | 已写；HTML 解析（ADR-0009）已提议，未定 |
 | N2 | 判定目录：错误码、动作、故障注入 | [`docs/outcomes.md`](https://github.com/HicirTech/EhServer/blob/main/docs/outcomes.md) | 已写，待评审 |
 | N3 | 非功能需求、危害与控制 | [`docs/nfr.md`](https://github.com/HicirTech/EhServer/blob/main/docs/nfr.md) | 已写，待评审 |
 | N4 | OpenAPI v1 草案 | [`api/openapi.yaml`](https://github.com/HicirTech/EhServer/blob/main/api/openapi.yaml) | 草案 |
 | N9 | 领域模型 | [`docs/domain-model.md`](https://github.com/HicirTech/EhServer/blob/main/docs/domain-model.md) | 已写，待评审 |
-| N10 | ADR-0009 的对比：用两种方案各移植一个列表页和一个详情页夹具 | ADR-0009 定稿 | 未开始 |
-| N5 | mock + 合成夹具 + CI | 仓库 | 未开始 |
-| N6 | `eh-core` 解析器，夹具驱动 | 仓库 | 等 N10、N5 |
+| N10 | ADR-0009 的对比：用两种方案各移植一个列表页和一个详情页夹具 | ADR-0009 定稿 | 对比已完成（[#2](https://github.com/HicirTech/EhServer/pull/2)）；ADR-0009 提议 htmlparser2 + css-select，等维护者决定（[#1](https://github.com/HicirTech/EhServer/issues/1)） |
+| N5 | mock + 合成夹具 + CI | 仓库 | 第一部分在 [#2](https://github.com/HicirTech/EhServer/pull/2)：合成页面构造器、mock（搜索页、画廊页、15 种故障、控制接口）、CI；还缺 `api.php`、图片、509、限额和 GP 文字、登录页 |
+| N6 | `eh-core` 解析器，夹具驱动 | 仓库 | 等 ADR-0009 定稿；跟踪见 [#1](https://github.com/HicirTech/EhServer/issues/1) |
 | N7 | 实验出口就绪后的匿名探测：每项一次、间隔至少 5 秒、只走实验出口，出口不可用就失败 | 样本 | 等实验出口 |
 | N8 | 纵向切片：出口与节流、任务、存储、一个只读接口 | 仓库 | 等 N5、N6 |
 
@@ -145,7 +145,7 @@
 
 ## 11. 仍然开放的问题
 
-- HTML 解析：用内置的 `HTMLRewriter`，还是引入 DOM 库（ADR-0009）。
+- HTML 解析：ADR-0009 提议 htmlparser2 + css-select，等维护者决定（[#1](https://github.com/HicirTech/EhServer/issues/1)）。
 - 请求和响应对照 OpenAPI 契约校验时，用哪个校验器（ADR-0008）。
 - 凭据静态加密的密钥放在哪里、怎么轮换（ADR-0006）。
 - 设备 token 怎么发放、轮换、吊销（ADR-0006）。
