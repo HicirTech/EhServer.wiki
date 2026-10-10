@@ -9,7 +9,8 @@
 | 方面 | 决定 |
 |---|---|
 | 定位 | 通用（generic）的开源 E-Hentai API 服务，自托管。像任何 API 项目一样，不为某一个人的环境定制；不包含任何特定应用（包括 EhViewer）的信息。应用通过各自的 adapter 接入，新增 adapter 不影响服务的运行状态 |
-| 仓库 | 保持公开 |
+| 仓库 | 保持公开；许可证 MIT |
+| 账号与出口 | 默认一个出口只挂一个账号（[ADR-0005](https://github.com/HicirTech/EhServer/blob/main/docs/adr/0005-egress-governor.md)） |
 | 范围 | Generic API（`/api/v1`）、服务端，以及模拟 E-Hentai 的 mock（成功和失败都要模拟）都属于本项目；各应用的 bridge / adapter 不属于本项目 |
 | 质量 | 高可靠：每个错误都有正确的处理；成功和失败两条路径都可见；易于调试和维护；对性能心里有数 |
 | 技术栈 | Bun + TypeScript，不用重型框架；E-Hentai 的解析器全部重写，不复用任何客户端代码 |
@@ -145,7 +146,6 @@
 ## 11. 仍然开放的问题
 
 - HTML 解析：用内置的 `HTMLRewriter`，还是引入 DOM 库（ADR-0009）。
-- 是否默认一个出口只服务一个账号（ADR-0005 的提议）。
 - 请求和响应对照 OpenAPI 契约校验时，用哪个校验器（ADR-0008）。
 - 凭据静态加密的密钥放在哪里、怎么轮换（ADR-0006）。
 - 设备 token 怎么发放、轮换、吊销（ADR-0006）。
